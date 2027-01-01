@@ -153,6 +153,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
         }
         
+        // Launch Services may deliver a batch as separate open events.
+        // Only carry over links still awaiting a choice in the visible picker.
+        if let window = selectorWindow, window.isVisible,
+           let prompt = window.contentView as? NSHostingView<PromptView> {
+            processedUrls = prompt.rootView.urls + processedUrls
+        }
+
         if selectorWindow == nil {
             selectorWindow = BrowserinoWindow()
         }

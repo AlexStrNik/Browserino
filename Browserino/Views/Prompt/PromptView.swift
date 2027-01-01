@@ -25,13 +25,8 @@ struct PromptView: View {
     @FocusState private var focused: Bool
 
     var appsForUrls: [App] {
-        urls.flatMap { url in
-            return apps.filter { app in
-                url.matchesHost(app.host)
-            }
-        }
-        .filter {
-            !browsers.contains($0.app)
+        apps.filter { app in
+            !browsers.contains(app.app) && urls.allSatisfy { $0.matchesHost(app.host) }
         }
     }
 
@@ -220,26 +215,25 @@ struct PromptView: View {
 
             Divider()
 
-            if let host = urls.first?.host() {
+            if let first = urls.first {
+                let links = urls.map(\.absoluteString).joined(separator: "\n")
                 Button(action: {
                     let pasteboard = NSPasteboard.general
                     pasteboard.declareTypes([.string], owner: nil)
-                    pasteboard.setString(urls.first?.absoluteString ?? "", forType: .string)
+                    pasteboard.setString(links, forType: .string)
 
                     if closeAfterCopy {
                         NSApplication.shared.keyWindow?.close()
                     }
                 }) {
-                    Text(
-                        host
-                    )
+                    Text(urls.count > 1 ? "\(urls.count) links" : (first.host() ?? first.absoluteString))
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(
                     KeyEquivalent("c"),
                     modifiers: alternativeShortcut ? [.command] : [.command, .option]
                 )
-                .toolTip(urls.first?.absoluteString ?? "")
+                .toolTip(links)
             }
         }
         .padding(12)
